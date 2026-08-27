@@ -1,0 +1,27 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Lời cảm ơn}{i}{section*.1}%
+\contentsline {section}{\numberline {1}Giới thiệu}{1}{section.1}%
+\contentsline {section}{\numberline {2}Thiết kế mô hình LeNet-5}{1}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Kiến trúc}{1}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Sơ đồ kiến trúc (baseline)}{1}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Chi tiết kiến trúc}{2}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Hàm mất mát}{2}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Huấn luyện mô hình}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Cấu hình huấn luyện}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Quy trình}{2}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Kết quả thực nghiệm}{3}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Biểu đồ huấn luyện (cnn\_outputs -> img/)}{3}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Bảng tổng hợp kết quả}{4}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}MNIST}{4}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Fashion-MNIST}{5}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}ChestMNIST (MedMNIST)}{6}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Phân tích kết quả}{6}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Ưu điểm}{6}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Hạn chế}{6}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Kiểm tra lỗi biểu đồ}{7}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Đề xuất cải tiến}{7}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Cải tiến kiến trúc}{7}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Cải tiến huấn luyện}{7}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Hướng mô hình hiện đại}{7}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Kết luận}{7}{section.7}%
+\contentsline {chapter}{Tài liệu tham khảo}{8}{section*.11}%

@@ -1,0 +1,7 @@
+\babel@toc {english}{}\relax 
+\contentsline {figure}{\numberline {1}{\ignorespaces Biểu đồ phân bố lớp}}{2}{figure.caption.4}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Heatmap khoảng cách centroid (Màu sáng biểu thị khoảng cách lớn)}}{4}{figure.caption.5}%
+\contentsline {figure}{\numberline {3}{\ignorespaces PCA của các vector đặc trưng HOG}}{5}{figure.caption.6}%
+\contentsline {figure}{\numberline {4}{\ignorespaces t-SNE 2D đặc trưng HOG}}{5}{figure.caption.7}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Phân cụm phân cấp (dendrogram).}}{6}{figure.caption.8}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Phân tích đồng xuất hiện bệnh lý trong ChestMNIST. Trái: scatter theo support, confidence, lift; phải: mạng với cạnh biểu diễn xác suất có điều kiện $P(B|A)$.}}{7}{figure.caption.9}%

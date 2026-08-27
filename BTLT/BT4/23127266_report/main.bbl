@@ -1,0 +1,26 @@
+\begin{thebibliography}{1}
+
+\bibitem{lecun1998gradient}
+Yann LeCun, Leon Bottou, Yoshua Bengio, and Patrick Haffner.
+\newblock Gradient-based learning applied to document recognition.
+\newblock {\em Proceedings of the IEEE}, 86(11):2278--2324, 1998.
+
+\bibitem{mnist}
+Yann LeCun and Corinna Cortes.
+\newblock Mnist handwritten digit database.
+\newblock \url{http://yann.lecun.com/exdb/mnist/}, 1998.
+
+\bibitem{fashionmnist}
+Han Xiao, Kashif Rasul, and Roland Vollgraf.
+\newblock Fashion-mnist: A novel image dataset for benchmarking machine
+  learning algorithms.
+\newblock {\em arXiv preprint arXiv:1708.07747}, 2017.
+
+\bibitem{medmnist}
+Jiancheng Yang, Rui Shi, Donglai Wei, Zequan Liu, Lin Zhao, Bin Ke, H.~Pfister,
+  Bing Ni, et~al.
+\newblock Medmnist v2: A large-scale lightweight benchmark for 2d and 3d
+  biomedical image classification.
+\newblock {\em Scientific Data}, 10(41), 2023.
+
+\end{thebibliography}

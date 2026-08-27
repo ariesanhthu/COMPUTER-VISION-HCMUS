@@ -1,0 +1,39 @@
+%--------------------------------------------------------------
+\section{Biểu diễn HOG và tóm tắt kết quả}
+%--------------------------------------------------------------
+
+HOG (Histogram of Oriented Gradients)~\cite{dalal2005hog} được dùng làm bộ trích đặc trưng chung cho cả ba tập dữ liệu trước khi đưa vào bộ phân lớp FFNN. Toàn bộ ảnh đầu vào được chuyển về grayscale, chuẩn hóa về miền $[0,1]$, sau đó trích HOG với cấu hình:
+\begin{itemize}
+\item 9 orientation bins,
+\item \texttt{pixels\_per\_cell} = $(8, 8)$,
+\item \texttt{cells\_per\_block} = $(2, 2)$,
+\item \texttt{block\_norm} = L2.
+\end{itemize}
+
+Với ảnh kích thước $28 \times 28$, vector HOG thu được có số chiều cố định là 144. Sau bước này, các vector đặc trưng tiếp tục được chuẩn hóa bằng \texttt{StandardScaler} trước khi huấn luyện mạng FFNN.
+
+\subsection{Tóm tắt khả năng biểu diễn của HOG}
+
+Từ các phân tích không gian đặc trưng trước đó, HOG cho thấy mức độ phù hợp rất khác nhau trên ba dataset:
+\begin{itemize}
+\item \textbf{MNIST}: HOG biểu diễn tốt nhất. Các lớp có khoảng cách centroid lớn, cụm PCA tách biệt tương đối rõ, và bộ phân lớp học nhanh trên đặc trưng này.
+\item \textbf{Fashion-MNIST}: HOG vẫn giữ được thông tin hình dạng chính nhưng xuất hiện chồng lấn lớn hơn giữa các lớp có silhouette tương tự.
+\item \textbf{ChestMNIST}: HOG biểu diễn kém nhất vì thông tin phân biệt nằm nhiều ở texture và biến thiên cường độ nhỏ. Do đó không gian đặc trưng ít tách biệt hơn đáng kể.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Tóm tắt mức độ phù hợp của HOG trên ba tập dữ liệu.}
+\label{tab:hog_summary}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Dataset} & \textbf{Tách lớp trong HOG} & \textbf{Mức chồng lấn} & \textbf{Đánh giá tổng quát} \\
+\midrule
+MNIST & Cao & Thấp & Phù hợp tốt \\
+Fashion-MNIST & Trung bình & Trung bình -- cao & Chấp nhận được \\
+ChestMNIST & Thấp & Cao & Hạn chế \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Từ bảng trên có thể kỳ vọng rằng nếu dùng cùng một kiến trúc FFNN phía sau HOG, kết quả tốt nhất sẽ xuất hiện trên MNIST, giảm ở Fashion-MNIST, và yếu nhất trên ChestMNIST. Phần thực nghiệm tiếp theo kiểm chứng trực tiếp nhận định này bằng accuracy trên train/test của cả ba tập.

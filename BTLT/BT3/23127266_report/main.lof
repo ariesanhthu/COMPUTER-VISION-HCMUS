@@ -1,0 +1,4 @@
+\babel@toc {english}{}\relax 
+\contentsline {figure}{\numberline {1}{\ignorespaces Ảnh mẫu đầu vào của ba dataset dùng trong thực nghiệm.}}{2}{figure.caption.4}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Đường cong train/test accuracy theo epoch của ba dataset (đã bỏ phần loss).}}{4}{figure.caption.10}%
+\contentsline {figure}{\numberline {3}{\ignorespaces So sánh Accuracy và F1-score trên test set giữa ba dataset.}}{5}{figure.caption.11}%

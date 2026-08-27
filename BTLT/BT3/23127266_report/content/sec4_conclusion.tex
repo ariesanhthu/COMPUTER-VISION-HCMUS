@@ -1,0 +1,15 @@
+%--------------------------------------------------------------
+\section{Kết luận và mở rộng}
+%--------------------------------------------------------------
+
+\subsection{Kết luận}
+
+Thực nghiệm với pipeline \textbf{HOG $\rightarrow$ StandardScaler $\rightarrow$ FFNN} cho thấy mức độ phù hợp của HOG khác nhau rõ rệt giữa ba tập dữ liệu. Với cấu hình tốt nhất hiện có theo từng tập, MNIST đạt 97.75\% accuracy test (gap 2.08 pp), Fashion-MNIST đạt 90.84\% (gap 9.16 pp) khi dùng cấu hình sâu hơn, còn ChestMNIST đạt 59.22\% accuracy và F1 test 0.1402. Kết quả này xác nhận rằng HOG hoạt động rất tốt với dữ liệu có biên hình học rõ, nhưng giảm hiệu quả trên dữ liệu y khoa đa nhãn.
+
+Do đó, không thể dùng một cấu hình duy nhất cho mọi dataset. Trên Fashion-MNIST, tuning HOG (cell nhỏ hơn) và tăng độ sâu MLP giúp cải thiện mạnh độ chính xác, nhưng đánh đổi bằng thời gian train lớn và dấu hiệu overfitting cao hơn. Trên ChestMNIST, giới hạn chính nằm ở năng lực biểu diễn đặc trưng chứ không chỉ ở optimizer hay số epoch.
+
+\subsection{Mở rộng}
+
+Hướng mở rộng tự nhiên tiếp theo là thay HOG bằng các mô hình học biểu diễn tự động như CNN hoặc Vision Transformer nhẹ. Thay vì dựa trên một descriptor cố định, các mô hình này học trực tiếp bộ lọc đặc trưng từ dữ liệu và có khả năng thích nghi tốt hơn với cả thông tin hình học lẫn texture.
+
+Đặc biệt với ChestMNIST, hướng mở rộng hợp lý không phải là làm FFNN sâu hơn trên HOG, mà là chuyển sang một bộ trích đặc trưng mạnh hơn và giữ nguyên bản chất multi-label ở tầng đầu ra. Khi đó mô hình mới có thể học được các dấu hiệu bệnh lý mờ, phân tán và giàu texture mà HOG bỏ sót.

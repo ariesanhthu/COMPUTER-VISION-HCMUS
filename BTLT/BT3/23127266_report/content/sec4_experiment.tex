@@ -1,0 +1,177 @@
+%--------------------------------------------------------------
+\section{Thực nghiệm FFNN trên đặc trưng HOG}
+%--------------------------------------------------------------
+
+\subsection{Nguồn kết quả dùng để tổng hợp}
+
+Phần này tổng hợp trực tiếp từ các file kết quả đã xuất bởi notebook:
+\begin{itemize}
+\item \texttt{ffnn\_hog\_outputs/csv/all\_default\_summary.csv}
+\item \texttt{test1/ffnn\_hog\_outputs/csv/fashion\_mnist\_benchmark\_summary.csv}
+\item \texttt{test1/ffnn\_hog\_outputs/csv/fashion\_mnist\_benchmark\_test\_sorted.csv}
+\end{itemize}
+
+Pipeline chung không đổi:
+\begin{center}
+\textit{Image} $\rightarrow$ \textit{HOG} $\rightarrow$ \textit{StandardScaler} $\rightarrow$ \textit{FFNN} $\rightarrow$ \textit{Evaluation}
+\end{center}
+
+\subsection{Ảnh mẫu của từng dataset}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/mnist_samples.png}
+        \subcaption{MNIST samples}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/fashion_mnist_samples.png}
+        \subcaption{Fashion-MNIST samples}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chestmnist_samples.png}
+        \subcaption{ChestMNIST samples}
+    \end{minipage}
+    \caption{Ảnh mẫu đầu vào của ba dataset dùng trong thực nghiệm.}
+    \label{fig:dataset_samples}
+\end{figure}
+
+\subsection{Tổng hợp cấu hình cho từng dataset (default run)}
+
+\begin{table}[H]
+\centering
+\caption{Cấu hình mặc định đã chạy cho từng dataset (trích từ \texttt{all\_default\_summary.csv}).}
+\label{tab:default_configs_by_dataset}
+\scriptsize
+\begin{tabular}{c p{1.8cm} c c c p{2.1cm} c c c c c c}
+\toprule
+\textbf{STT} & \textbf{Dataset} & \textbf{Ori.} & \textbf{PPC} & \textbf{CPB} & \textbf{Hidden dims} & \textbf{Dropout} & \textbf{Batch} & \textbf{Epoch} & \textbf{LR} & \textbf{WD} & \textbf{Thr.} \\
+\midrule
+1 & MNIST & 9 & $8{\times}8$ & $2{\times}2$ & $(128,64)$ & 0.0 & 256 & 50 & $3\!\times\!10^{-4}$ & 0 & - \\
+2 & Fashion-MNIST & 9 & $8{\times}8$ & $2{\times}2$ & $(256,128,64)$ & 0.2 & 256 & 50 & $2\!\times\!10^{-4}$ & $10^{-4}$ & - \\
+3 & ChestMNIST & 12 & $4{\times}4$ & $2{\times}2$ & $(256,128,64,32)$ & 0.3 & 512 & 50 & $10^{-4}$ & $10^{-4}$ & 0.35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Kết quả default theo dataset}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả test của ba cấu hình mặc định.}
+\label{tab:default_test_results}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dataset} & \textbf{Loss} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{Time (s)} \\
+\midrule
+MNIST & 0.0992 & 97.75\% & 0.9775 & 0.9775 & 0.9775 & 168.40 \\
+Fashion-MNIST & 0.3863 & 85.77\% & 0.8572 & 0.8577 & 0.8573 & 182.40 \\
+ChestMNIST & 1.6611 & 59.22\% & 0.0802 & 0.6860 & 0.1402 & 341.58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Benchmark nhiều config cho Fashion-MNIST}
+
+\begin{table}[H]
+\centering
+\caption{Các cấu hình benchmark trên Fashion-MNIST (sắp theo Accuracy test giảm dần).}
+\label{tab:fashion_benchmark_config}
+\scriptsize
+\begin{tabular}{c c c c p{2.0cm} c c c c c}
+\toprule
+\textbf{STT} & \textbf{Ori.} & \textbf{PPC} & \textbf{CPB} & \textbf{Hidden dims} & \textbf{Dropout} & \textbf{Batch} & \textbf{Epoch} & \textbf{LR} & \textbf{WD} \\
+\midrule
+1 & 9 & $4{\times}4$ & $2{\times}2$ & $(512,256,128,64)$ & 0.3 & 256 & 200 & $1.5\!\times\!10^{-4}$ & $10^{-4}$ \\
+2 & 12 & $4{\times}4$ & $2{\times}2$ & $(256,128,64)$ & 0.25 & 256 & 200 & $1.5\!\times\!10^{-4}$ & $10^{-4}$ \\
+3 & 9 & $8{\times}8$ & $2{\times}2$ & $(256,128,64)$ & 0.2 & 256 & 150 & $2\!\times\!10^{-4}$ & $10^{-4}$ \\
+4 & 8 & $8{\times}8$ & $2{\times}2$ & $(128,64)$ & 0.1 & 512 & 120 & $3\!\times\!10^{-4}$ & 0 \\
+5 & 9 & $8{\times}8$ & $2{\times}2$ & $(256,128,64)$ & 0.1 & 256 & 150 & $2.5\!\times\!10^{-4}$ & $5\!\times\!10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả benchmark tương ứng cho từng cấu hình Fashion-MNIST.}
+\label{tab:fashion_benchmark_result}
+\scriptsize
+\begin{tabular}{c c c c c c}
+\toprule
+\textbf{STT} & \textbf{Acc. test} & \textbf{F1 test} & \textbf{Loss} & \textbf{Time (s)} & \textbf{Ghi chú} \\
+\midrule
+1 & \textbf{90.84\%} & \textbf{0.9084} & 0.5484 & 2205.29 & Best accuracy/F1 \\
+2 & 90.56\% & 0.9054 & 0.5395 & 1241.27 & Second best \\
+3 & 85.99\% & 0.8596 & 0.4250 & 736.31 & Baseline \\
+4 & 85.87\% & 0.8583 & \textbf{0.3922} & \textbf{368.90} & Fastest, lowest loss \\
+5 & 85.53\% & 0.8556 & 0.5361 & 573.81 & Lower F1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả này cho thấy khi làm mịn HOG (\texttt{pixels\_per\_cell=(4,4)}) và tăng độ sâu MLP, accuracy trên Fashion-MNIST tăng rõ rệt (từ 85.77\% ở run mặc định lên 90.84\%). Đổi lại, chi phí train tăng rất mạnh.
+
+\subsection{Chọn config tốt nhất và bảng so sánh riêng}
+
+Theo dữ liệu benchmark hiện có, chọn \textbf{1 config tốt nhất cho mỗi dataset} (ký hiệu theo STT ở bảng cấu hình) như sau:
+\begin{itemize}
+\item MNIST: cấu hình mặc định của dataset (STT 1 ở Bảng~\ref{tab:default_configs_by_dataset})
+\item Fashion-MNIST: STT 1 ở Bảng~\ref{tab:fashion_benchmark_config}
+\item ChestMNIST: cấu hình mặc định của dataset (STT 3 ở Bảng~\ref{tab:default_configs_by_dataset})
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Bảng so sánh riêng giữa các config tốt nhất của từng dataset.}
+\label{tab:best_config_comparison}
+\scriptsize
+\begin{tabular}{c p{1.9cm} c c c p{2.1cm} c c c c}
+\toprule
+\textbf{STT} & \textbf{Dataset} & \textbf{Ori.} & \textbf{PPC} & \textbf{CPB} & \textbf{Hidden dims} & \textbf{Epoch} & \textbf{Train Acc.} & \textbf{Test Acc.} & \textbf{$\Delta$ (pp)} \\
+\midrule
+1 & MNIST & 9 & $8{\times}8$ & $2{\times}2$ & $(128,64)$ & 50 & 99.83\% & 97.75\% & 2.08 \\
+2 & Fashion-MNIST & 9 & $4{\times}4$ & $2{\times}2$ & $(512,256,128,64)$ & 200 & 100.00\% & 90.84\% & 9.16 \\
+3 & ChestMNIST & 12 & $4{\times}4$ & $2{\times}2$ & $(256,128,64,32)$ & 50 & 61.15\% & 59.22\% & 1.94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nhận xét nhanh từ bảng so sánh:
+\begin{itemize}
+\item MNIST vẫn là dataset phù hợp nhất với HOG+FFNN.
+\item Fashion-MNIST có thể đẩy accuracy lên cao hơn đáng kể bằng config sâu, nhưng xuất hiện khoảng cách train-test lớn (dấu hiệu overfit).
+\item ChestMNIST có accuracy tương đối ổn định train/test nhưng F1 thấp, phản ánh khó khăn của bài toán multi-label khi dùng HOG+MLP.
+\end{itemize}
+
+\subsection{Hình ảnh kết quả của cả 3 dataset}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/mnist_default_curves.png}
+        \subcaption{MNIST accuracy curve}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/fashion_default_curves.png}
+        \subcaption{Fashion-MNIST accuracy curve}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chest_default_curves.png}
+        \subcaption{ChestMNIST accuracy curve}
+    \end{minipage}
+    \caption{Đường cong train/test accuracy theo epoch của ba dataset (đã bỏ phần loss).}
+    \label{fig:default_accuracy_curves_three_datasets}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\linewidth]{img/ffnn_default_results_3datasets.png}
+    \caption{So sánh Accuracy và F1-score trên test set giữa ba dataset.}
+    \label{fig:default_results_three_datasets}
+\end{figure}

@@ -1,0 +1,52 @@
+%--------------------------------------------------------------
+\chapter{Giới thiệu}
+%--------------------------------------------------------------
+
+\section{Mục tiêu}
+
+Bài tập này thực hành và tìm hiểu về khả năng biểu diễn đặc trưng của phương pháp Histogram of Oriented Gradients (HOG) để đánh giá tính khả phân lớp của đặc trưng hình học cục bộ trên ba tập dữ liệu ảnh khác nhau: Handwritten Digits (MNIST), Fashion-MNIST, ChestMNIST.
+
+Mục tiêu của bài tập này là trả lời được các câu hỏi:
+\begin{itemize}
+    \item Dataset được dùng để giải quyết bài toán gì?
+    \item Dataset có đặc điểm gì?
+    \item HOG có biểu diễn tốt dữ liệu không?
+    \item Phân tích thống kê feature HOG cho thấy điều gì?
+    \item Có mô hình giải quyết được cả ba loại dataset này không?
+\end{itemize}
+
+\section{Mô tả Dataset}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{|p{0.09\textwidth}|p{0.10\textwidth}|p{0.10\textwidth}|p{0.10\textwidth}|p{0.12\textwidth}|p{0.38\textwidth}|}
+\hline
+\textbf{Dataset} & \textbf{Loại bài toán} & \textbf{Quy mô} & \textbf{Cấu trúc nhãn} & \textbf{Đặc trưng hình ảnh} & \textbf{Thách thức} \\
+\hline
+\textbf{MNIST} &
+Image classification (digit recognition) &
+70,000 ảnh (60k train, 10k test) &
+Single-label (10 classes: 0--9) &
+28$\times$28 grayscale, chữ số nằm trung tâm, nền đơn giản &
+Biến thiên lớn trong \textbf{style chữ viết tay} (độ nghiêng, độ dày nét, stroke discontinuity). Một số lớp có \textbf{hình dạng tương tự} (ví dụ 3--5, 4--9). Các phương pháp dựa trên shape cần xử lý \textbf{rotation và deformation nhỏ}. \\
+\hline
+\textbf{Fashion-MNIST} &
+Image classification (fashion items) &
+70,000 ảnh (60k train, 10k test) &
+Single-label (10 classes) &
+28$\times$28 grayscale, sản phẩm thời trang với hình dạng phức tạp &
+Nhiều lớp có \textbf{silhouette gần giống nhau} (coat vs shirt, sneaker vs ankle boot). Thông tin phân biệt thường nằm ở \textbf{chi tiết texture nhỏ} hoặc \textbf{biên dạng hình học}, dễ mất khi ảnh có độ phân giải thấp. Biến thiên về \textbf{pose và folding của quần áo}. \\
+\hline
+\textbf{Chest- MNIST} &
+Multi-label medical image classification &
+112,120 ảnh (train/val/test) &
+Multi-label (14 bệnh) &
+28$\times$28 grayscale X-ray phổi &
+Một ảnh có thể chứa \textbf{nhiều bệnh cùng lúc}, ranh giới giữa các lớp \textbf{không loại trừ nhau}. Dấu hiệu bệnh lý thường là \textbf{pattern cường độ nhỏ hoặc diffuse texture}, khó nhận biết ở độ phân giải thấp. Còn có \textbf{overlap giải phẫu} (tim, xương sườn, phổi) và \textbf{class imbalance}. \\
+\hline
+\end{tabular}
+\caption{Tóm tắt bài toán, quy mô, cấu trúc nhãn và thách thức của ba tập dữ liệu.}
+\label{tab:datasets}
+\end{table}

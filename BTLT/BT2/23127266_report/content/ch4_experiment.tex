@@ -1,0 +1,23 @@
+%--------------------------------------------------------------
+\chapter{Thực nghiệm phân lớp}
+%--------------------------------------------------------------
+
+\section{Pipeline}
+Ảnh $\rightarrow$ HOG $\rightarrow$ Feature vector $\rightarrow$ SVM $\rightarrow$ Dự đoán.
+
+\section{Mô hình}
+Sử dụng Support Vector Machine (SVM) làm classifier. Các metric đánh giá: accuracy, precision, recall, F1-score.
+
+\section{Kết quả (tham chiếu)}
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Dataset & Accuracy (tham chiếu) & Ghi chú \\
+\midrule
+MNIST & $\approx$96\% & HOG biểu diễn tốt \\
+Fashion-MNIST & $\approx$85\% & Trung bình \\
+ChestMNIST & $\approx$70\% (multi-label) & HOG không tối ưu \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Số liệu cần chạy thực nghiệm để xác nhận.)

@@ -1,0 +1,16 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Lời cảm ơn}{i}{section*.1}%
+\contentsline {section}{\numberline {1}Biểu diễn HOG và tóm tắt kết quả}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Tóm tắt khả năng biểu diễn của HOG}{1}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Thực nghiệm FFNN trên đặc trưng HOG}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Nguồn kết quả dùng để tổng hợp}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Ảnh mẫu của từng dataset}{2}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Tổng hợp cấu hình cho từng dataset (default run)}{2}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Kết quả default theo dataset}{3}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Benchmark nhiều config cho Fashion-MNIST}{3}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Chọn config tốt nhất và bảng so sánh riêng}{3}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Hình ảnh kết quả của cả 3 dataset}{4}{subsection.2.7}%
+\contentsline {section}{\numberline {3}Kết luận và mở rộng}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Kết luận}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Mở rộng}{5}{subsection.3.2}%
+\contentsline {chapter}{Tài liệu tham khảo}{7}{section*.12}%

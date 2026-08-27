@@ -1,0 +1,9 @@
+{
+  "dataset": "Fashion-MNIST",
+  "primary_metric": "Accuracy",
+  "best_experiment": "fashion_cfg_2_deeper",
+  "best_test_accuracy": 0.9084,
+  "best_test_f1": 0.9083747270815798,
+  "report_path": "f:\\ANHTHU\\1-HCMUS\\1 - STUDY\\HKVIII\\CV\\BTLT\\BT3\\ffnn_hog_outputs\\reports\\fashion_mnist_analysis_report.md",
+  "output_dir": "f:\\ANHTHU\\1-HCMUS\\1 - STUDY\\HKVIII\\CV\\BTLT\\BT3\\ffnn_hog_outputs"
+}

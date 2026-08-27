@@ -1,0 +1,2 @@
+dataset,train_samples,test_samples,image_height,image_width,train_pixel_mean,train_pixel_std,test_pixel_mean,test_pixel_std,num_classes,imbalance_ratio_train,task_type
+Fashion-MNIST,60000,10000,28,28,0.28604060411453247,0.3530242443084717,0.2868492603302002,0.3524441719055176,10,1.0,single_label

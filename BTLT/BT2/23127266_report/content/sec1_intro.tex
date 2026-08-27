@@ -1,0 +1,26 @@
+%--------------------------------------------------------------
+\section{Giới thiệu}
+%--------------------------------------------------------------
+\subsection{Mô tả bài toán}
+Bài tập này phân tích đặc trưng thống kê của ba tập dữ liệu ảnh phổ biến:
+
+\begin{itemize}
+\item MNIST (handwritten digit recognition)
+\item Fashion-MNIST (fashion item classification)
+\item ChestMNIST (medical image classification)
+\end{itemize}
+
+Ba dataset này có đặc điểm khác nhau do đó bài toán đặt ra là: Phương pháp HOG có thể tạo ra không gian đặc trưng đủ tách biệt để phân lớp hiệu quả trên cả ba loại dữ liệu hay không?
+
+\subsection{Giả thuyết phân tích}
+
+Do HOG mã hóa phân bố hướng gradient, đặc trưng này dự kiến hoạt động tốt với các dataset có thông tin phân biệt dựa trên cấu trúc biên (edge structure). Vì vậy:
+\begin{itemize}
+\item MNIST được kỳ vọng có mức độ tách lớp cao trong không gian HOG.
+\item Fashion-MNIST có thể xuất hiện chồng lấn đặc trưng do nhiều lớp có silhouette tương tự.
+\item ChestMNIST có khả năng tách lớp thấp do dấu hiệu bệnh lý chủ yếu nằm ở texture và biến thiên cường độ nhỏ.
+\end{itemize}
+
+Để kiểm chứng giả thuyết này, báo cáo phân tích cấu trúc của không gian đặc trưng HOG thông qua nhiều phương pháp thống kê và trực quan hóa.
+
+Các phương pháp này cho phép đánh giá cả cấu trúc toàn cục (global structure) và cấu trúc lân cận cục bộ (local neighborhood structure) của dữ liệu trong không gian đặc trưng, từ đó xác định mức độ mà HOG có thể biểu diễn sự khác biệt giữa các lớp trong từng dataset.

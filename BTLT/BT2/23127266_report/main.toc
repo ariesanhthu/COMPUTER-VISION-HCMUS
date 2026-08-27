@@ -1,0 +1,19 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Lời cảm ơn}{i}{section*.1}%
+\contentsline {section}{\numberline {1}Giới thiệu}{1}{section.0.1}%
+\contentsline {subsection}{\numberline {1.1}Mô tả bài toán}{1}{subsection.0.1}%
+\contentsline {subsection}{\numberline {1.2}Giả thuyết phân tích}{1}{subsection.0.2}%
+\contentsline {section}{\numberline {2}Phân tích tập dữ liệu}{1}{section.0.2}%
+\contentsline {subsection}{\numberline {2.1}Mô tả tập dữ liệu}{2}{subsection.0.1}%
+\contentsline {subsection}{\numberline {2.2}Class distribution}{2}{subsection.0.2}%
+\contentsline {subsection}{\numberline {2.3}Phân tích đặc trưng HOG}{3}{subsection.0.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}Trích xuất đặc trưng HOG}{3}{subsubsection.0.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}Centroid distance analysis}{4}{subsubsection.0.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}PCA visualization}{4}{subsubsection.0.3}%
+\contentsline {subsubsection}{\numberline {2.3.4}t-SNE visualization}{5}{subsubsection.0.4}%
+\contentsline {subsubsection}{\numberline {2.3.5}Hierarchical clustering}{6}{subsubsection.0.5}%
+\contentsline {subsubsection}{\numberline {2.3.6}Phân tích sự đồng xuất hiện nhãn}{6}{subsubsection.0.6}%
+\contentsline {section}{\numberline {3}Kết luận và mở rộng}{7}{section.0.3}%
+\contentsline {subsection}{\numberline {3.1}Kết luận}{7}{subsection.0.1}%
+\contentsline {subsection}{\numberline {3.2}Mở rộng}{8}{subsection.0.2}%
+\contentsline {chapter}{Tài liệu tham khảo}{9}{section*.11}%

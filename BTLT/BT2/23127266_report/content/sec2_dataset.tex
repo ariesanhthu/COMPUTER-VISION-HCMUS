@@ -1,0 +1,94 @@
+%--------------------------------------------------------------
+\section{Phân tích tập dữ liệu}
+%--------------------------------------------------------------
+
+Sự khác biệt của ba dataset ảnh hưởng trực tiếp đến khả năng biểu diễn của các đặc trưng dựa trên gradient như HOG. Vì vậy, trước hết ta cần phân tích các đặc điểm cơ bản của dữ liệu, sau đó trích xuất đặc trưng HOG và phân tích cấu trúc của không gian đặc trưng bằng các phương pháp thống kê.
+
+\subsection{Mô tả tập dữ liệu}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\begin{tabular}{|p{0.09\textwidth}|p{0.10\textwidth}|p{0.10\textwidth}|p{0.10\textwidth}|p{0.12\textwidth}|p{0.38\textwidth}|}
+\hline
+\textbf{Dataset} & \textbf{Loại bài toán} & \textbf{Quy mô} & \textbf{Cấu trúc nhãn} & \textbf{Đặc trưng hình ảnh} & \textbf{Thách thức} \\
+\hline
+\textbf{MNIST} &
+Image classification (digit recognition) &
+(60\,000, 28, 28) &
+Single-label (10 classes: 0--9) &
+28$\times$28 grayscale, chữ số nằm trung tâm, nền đơn giản &
+Biến thiên lớn trong \textbf{style chữ viết tay} (độ nghiêng, độ dày nét, stroke discontinuity). Một số lớp có \textbf{hình dạng tương tự} (ví dụ 3--5, 4--9). Các phương pháp dựa trên shape cần xử lý \textbf{rotation và deformation nhỏ}. \\
+\hline
+\textbf{Fashion-MNIST} &
+Image classification (fashion items) &
+(60\,000, 28, 28) &
+Single-label (10 classes) &
+28$\times$28 grayscale, sản phẩm thời trang với hình dạng phức tạp &
+Nhiều lớp có \textbf{silhouette gần giống nhau} (coat vs shirt, sneaker vs ankle boot). Thông tin phân biệt thường nằm ở \textbf{chi tiết texture nhỏ} hoặc \textbf{biên dạng hình học}, dễ mất khi ảnh có độ phân giải thấp. Biến thiên về \textbf{pose và folding của quần áo}. \\
+\hline
+\textbf{Chest-MNIST} &
+Multi-label medical image classification &
+(78\,468, 28, 28) &
+Multi-label (14 bệnh) &
+28$\times$28 grayscale X-ray phổi &
+Một ảnh có thể chứa \textbf{nhiều bệnh cùng lúc}, ranh giới giữa các lớp \textbf{không loại trừ nhau}. Dấu hiệu bệnh lý thường là \textbf{pattern cường độ nhỏ hoặc diffuse texture}, khó nhận biết ở độ phân giải thấp. Còn có \textbf{overlap giải phẫu} (tim, xương sườn, phổi) và \textbf{class imbalance}. \\
+\hline
+\end{tabular}
+\caption{Tóm tắt bài toán, quy mô, cấu trúc nhãn và thách thức của ba tập dữ liệu.}
+\label{tab:datasets}
+\end{table}
+
+\subsection{Class distribution}
+
+Kiểm tra $P(y=k)$ qua phân bố số mẫu theo lớp. Biểu đồ phân bố lớp (Hình~\ref{fig:class_dist}) cho thấy:
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_class_distribution.png}
+        \subcaption{MNIST}\label{fig:class_dist_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashionmnist_class_distribution.png}
+        \subcaption{Fashion-MNIST}\label{fig:class_dist_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chestmnist_class_distribution.png}
+        \subcaption{ChestMNIST}\label{fig:class_dist_chest}
+    \end{minipage}
+    \caption{Biểu đồ phân bố lớp}
+    \label{fig:class_dist}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{MNIST}: Phân bố lớp gần đồng đều; mỗi lớp khoảng 6\,000 mẫu. Không xuất hiện hiện tượng mất cân bằng lớp đáng kể.
+\item \textbf{Fashion-MNIST}: Phân bố lớp tương tự MNIST, số mẫu giữa các lớp gần như đồng đều.
+\item \textbf{ChestMNIST}: Phân bố lớp không đồng đều. Một số bệnh có số lượng mẫu rất ít so với các lớp phổ biến. Ngoài ra đây là bài toán \textit{multi-label}, trong đó một ảnh có thể chứa nhiều bệnh cùng lúc.
+\end{itemize}
+
+Sự mất cân bằng lớp và bản chất multi-label của ChestMNIST làm cho cấu trúc không gian đặc trưng trở nên phức tạp hơn. 
+
+Trong trường hợp này, các vector đặc trưng của một ảnh có thể đồng thời liên quan đến nhiều lớp khác nhau, làm giảm khả năng hình thành các cụm rõ ràng tương ứng với từng nhãn lớp.
+
+% \subsection{Visual characteristics}
+
+% \textbf{Phân tích hình dạng giữa các lớp}
+
+% \begin{itemize}
+% \item \textbf{MNIST}: Các lớp chữ số có cấu trúc stroke khác nhau rõ rệt (ví dụ vòng kín của số 0, 6, 8 hoặc nét thẳng của số 1). Điều này tạo ra các cấu trúc gradient khác biệt giữa các lớp, vốn là loại thông tin mà HOG được thiết kế để biểu diễn.
+
+% \item \textbf{Fashion-MNIST}: Nhiều lớp có silhouette tương tự (ví dụ coat và shirt). Sự khác biệt giữa các lớp thường nằm ở chi tiết nhỏ hoặc texture.
+
+% \item \textbf{ChestMNIST}: Các ảnh đều có cấu trúc giải phẫu tương tự (phổi, xương sườn, tim). Các bệnh lý thường biểu hiện dưới dạng thay đổi cường độ hoặc texture, không tạo ra sự khác biệt rõ ràng về shape.
+% \end{itemize}
+
+% \subsection{Implications for feature representation}
+
+% Các đặc điểm thị giác của dataset gợi ý rằng các loại thông tin phân biệt giữa các lớp là khác nhau. Trong MNIST, sự khác biệt giữa các lớp chủ yếu nằm ở cấu trúc stroke và orientation của các nét chữ, tạo ra các gradient rõ ràng trong ảnh. Trong Fashion-MNIST, nhiều lớp có silhouette tương tự nhau, do đó sự khác biệt giữa các lớp thường nằm ở chi tiết hình dạng nhỏ hoặc texture. Trong ChestMNIST, các dấu hiệu bệnh lý thường biểu hiện dưới dạng thay đổi cường độ hoặc texture mờ trong ảnh X-ray, trong khi các cấu trúc giải phẫu lớn (xương sườn, tim, phổi) tạo ra các gradient mạnh hơn.
+
+% Những đặc điểm này gợi ý rằng khả năng biểu diễn của HOG có thể khác nhau giữa ba dataset, do HOG chủ yếu mã hóa thông tin về gradient và biên hình học.

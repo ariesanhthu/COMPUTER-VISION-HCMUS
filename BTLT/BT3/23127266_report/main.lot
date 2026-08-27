@@ -1,0 +1,7 @@
+\babel@toc {english}{}\relax 
+\contentsline {table}{\numberline {1}{\ignorespaces Tóm tắt mức độ phù hợp của HOG trên ba tập dữ liệu.}}{1}{table.caption.3}%
+\contentsline {table}{\numberline {2}{\ignorespaces Cấu hình mặc định đã chạy cho từng dataset (trích từ \texttt {all\_default\_summary.csv}).}}{2}{table.caption.5}%
+\contentsline {table}{\numberline {3}{\ignorespaces Kết quả test của ba cấu hình mặc định.}}{3}{table.caption.6}%
+\contentsline {table}{\numberline {4}{\ignorespaces Các cấu hình benchmark trên Fashion-MNIST (sắp theo Accuracy test giảm dần).}}{3}{table.caption.7}%
+\contentsline {table}{\numberline {5}{\ignorespaces Kết quả benchmark tương ứng cho từng cấu hình Fashion-MNIST.}}{3}{table.caption.8}%
+\contentsline {table}{\numberline {6}{\ignorespaces Bảng so sánh riêng giữa các config tốt nhất của từng dataset.}}{4}{table.caption.9}%

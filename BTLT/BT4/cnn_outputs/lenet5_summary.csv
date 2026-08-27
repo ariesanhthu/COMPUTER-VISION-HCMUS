@@ -1,0 +1,4 @@
+dataset,epochs,batch_size,learning_rate,weight_decay,test_loss,test_metric_name,test_metric,train_time_sec,checkpoint
+MNIST,15,256,0.001,0.0001,0.02771475459737703,accuracy,0.9913,695.3747518062592,f:\ANHTHU\1-HCMUS\1 - STUDY\HKVIII\CV\BTLT\BT4\cnn_outputs\mnist_lenet5.pt
+Fashion-MNIST,30,128,0.0005,0.0005,0.3086561280846596,accuracy,0.8889,1288.8734121322632,f:\ANHTHU\1-HCMUS\1 - STUDY\HKVIII\CV\BTLT\BT4\cnn_outputs\fashion_mnist_lenet5.pt
+ChestMNIST,50,64,0.0003,0.001,0.16849093973737594,macro_f1,0.05772992806847158,3725.277368545532,f:\ANHTHU\1-HCMUS\1 - STUDY\HKVIII\CV\BTLT\BT4\cnn_outputs\chestmnist_lenet5.pt

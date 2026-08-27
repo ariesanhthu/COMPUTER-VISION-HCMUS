@@ -1,0 +1,169 @@
+\documentclass[12pt]{report}
+\usepackage{microtype}
+\sloppy
+
+\usepackage{forest}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{longtable}
+\captionsetup[table]{skip=6pt}
+\captionsetup[figure]{skip=4pt}
+
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{hcmus-report-template}
+\usepackage[shortlabels]{enumitem}
+\setlist{nosep, leftmargin=*, itemsep=2pt, parsep=0pt, topsep=4pt, partopsep=2pt}
+\usepackage{tocloft}
+
+%--------------------------------------------------
+% Paragraph layout
+%--------------------------------------------------
+\usepackage{indentfirst}
+\setlength{\parindent}{3em}
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.5}
+
+%--------------------------------------------------
+% Sectioning
+%--------------------------------------------------
+\usepackage{titlesec}
+
+% ===== CHAPTER FORMAT =====
+% Đánh số chương bằng số La Mã, KHÔNG có dấu ":" ở \thechapter
+\renewcommand{\thechapter}{\Roman{chapter}}
+
+% Format heading chương: "Chapter I: Introduction"
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries\centering}
+  {Chương \thechapter:}{1ex}{}
+
+% ===== SECTION NUMBERING =====
+% Section trong mỗi chapter sẽ là 1,2,3,... (không hiện số chương)
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+% ===== SUBSUBSUBSECTION =====
+\titleclass{\subsubsubsection}{straight}[\subsubsection]
+\newcounter{subsubsubsection}[subsubsection]
+\renewcommand{\thesubsubsubsection}{\thesubsubsection.\arabic{subsubsubsection}}
+
+% ===== HEADING FORMAT =====
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titleformat{\subsubsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsubsection}{1em}{}
+
+% ===== SPACING =====
+\titlespacing*{\chapter}{0pt}{0.5em}{0.5em}
+\titlespacing*{\section}{0em}{0.5em}{0.3em}
+\titlespacing*{\subsection}{0.5em}{0.4em}{0.2em}
+\titlespacing*{\subsubsection}{0.5em}{0.3em}{0.2em}
+\titlespacing*{\subsubsubsection}{0.5em}{0.3em}{0.2em}
+
+% ===== DEPTH =====
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+% ===== RESET COUNTERS THEO CHAPTER =====
+\makeatletter
+\@addtoreset{section}{chapter}
+\@addtoreset{subsection}{chapter}
+\@addtoreset{subsubsection}{chapter}
+\makeatother
+
+%--------------------------------------------------
+% TOC – subsubsubsection
+%--------------------------------------------------
+\makeatletter
+\def\toclevel@subsubsubsection{4}
+\newcommand{\l@subsubsubsection}{\@dottedtocline{4}{7em}{4em}}
+\makeatother
+
+%--------------------------------------------------
+% TOC formatting với tocloft
+%--------------------------------------------------
+
+% 1. Dòng CHAPTER trong TOC: "Chapter I: Introduction"
+\renewcommand{\cftchapfont}{\bfseries}         % chữ đậm
+\renewcommand{\cftchappagefont}{\bfseries}     % số trang đậm
+
+% Thêm tiền tố & hậu tố quanh số chương
+\renewcommand{\cftchappresnum}{Chương~}
+\renewcommand{\cftchapaftersnum}{:\ }          % ra "Chapter I:"
+
+% Độ rộng phần số chương trong TOC (tránh dính chữ)
+\setlength{\cftchapnumwidth}{5em}              % tăng nếu vẫn bị dính
+
+% Khoảng cách trước mỗi dòng chapter trong TOC
+\setlength{\cftbeforechapskip}{0.75em}
+
+% 2. Indent cho các level con trong TOC
+\cftsetindents{chapter}{0em}{8em}              % label 0em, number width 5em
+\cftsetindents{section}{5em}{3em}
+\cftsetindents{subsection}{8em}{3em}
+\cftsetindents{subsubsection}{11em}{3em}
+
+% Độ rộng cột số trang
+\cftsetpnumwidth{2.5em}
+
+% hcmus-report-template đã load hyperref, nên chỉ cần hypersetup
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+}
+
+% Ensure unique PDF anchors after custom section numbering.
+\makeatletter
+\renewcommand{\theHsection}{\thesection}
+\renewcommand{\theHsubsection}{\thesubsection}
+\renewcommand{\theHsubsubsection}{\thesubsubsection}
+\makeatother
+
+%--------------------------------------------------
+% Report info
+%--------------------------------------------------
+\newcommand{\coursename}{Thị giác máy tính}
+\newcommand{\reporttitle}{Báo cáo}
+\newcommand{\reportname}{Bài tập 4}
+
+\newcommand{\studentname}{23127266 - Nguyễn Anh Thư}
+\newcommand{\teachername}{TS. Võ Hoài Việt}
+
+% Header
+\lhead{23127266 - Nguyễn Anh Thư}
+\rhead{
+\coursename
+}
+
+\setlength{\cftbeforelottitleskip}{5em}   % trước title
+\setlength{\cftafterlottitleskip}{2em}      % sau title
+% ============ DOCUMENT ============
+\begin{document}
+
+% Set English as default language for document (table of contents, list of figures, etc.)
+% \selectlanguage{english}
+
+\pagenumbering{roman}
+\input{content/title.tex}
+\input{content/acknowledgement.tex}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+% \listoftables
+% \clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{content/content.tex}
+
+\input{ref/ref}
+
+\end{document}

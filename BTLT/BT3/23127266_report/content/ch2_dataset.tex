@@ -1,0 +1,65 @@
+%--------------------------------------------------------------
+\chapter{Phân tích Dataset}
+%--------------------------------------------------------------
+
+Sử dụng các phương pháp thống kê, khai thác và trực quan hóa dữ liệu để tìm hiểu cấu trúc, đặc trưng của ba tập dữ liệu.
+
+\section{Câu hỏi 1: Dataset có cân bằng lớp không?}
+Kiểm tra $P(y=k)$ qua phân bố số mẫu theo lớp.
+
+\subsection{Kết quả}
+Biểu đồ phân bố lớp (Hình~\ref{fig:class_dist}) cho thấy:
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_class_distribution.png}
+        \subcaption{MNIST}\label{fig:class_dist_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashionmnist_class_distribution.png}
+        \subcaption{Fashion-MNIST}\label{fig:class_dist_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chestmnist_class_distribution.png}
+        \subcaption{ChestMNIST}\label{fig:class_dist_chest}
+    \end{minipage}
+    \caption{Phân bố lớp ba dataset.}
+    \label{fig:class_dist}
+\end{figure}
+
+\textbf{Quy mô dataset:} MNIST (Handwritten): 60\,000 mẫu $(28\times28)$; Fashion-MNIST: 60\,000 mẫu $(28\times28)$; ChestMNIST: 78\,468 mẫu $(28\times28)$.
+
+\textbf{Phân tích:}
+\begin{itemize}
+    \item \textbf{MNIST}: Phân bố gần đồng đều; mỗi lớp khoảng 6\,000 mẫu. Môi trường lý tưởng cho phân lớp.
+    \item \textbf{Fashion-MNIST}: Phân bố đồng đều tương tự, không có mất cân bằng đáng kể.
+    \item \textbf{ChestMNIST}: Mất cân bằng lớp rõ rệt. Một số bệnh hiếm (ít mẫu) trong khi các bệnh phổ biến (như bình thường) có nhiều mẫu hơn. Class imbalance làm tăng độ khó phân lớp.
+\end{itemize}
+
+\section{Câu hỏi 2: Các class có khác nhau về hình dạng không?}
+MNIST: chữ số có shape khác biệt rõ $\rightarrow$ HOG dễ phân biệt. Fashion-MNIST: shirt $\approx$ coat về biên dạng $\rightarrow$ khó hơn. ChestMNIST: cấu trúc giải phẫu tương đồng giữa các bệnh $\rightarrow$ rất khó.
+
+\section{Trích xuất đặc trưng HOG}
+
+\subsection{Pipeline}
+\begin{itemize}
+    \item Ảnh grayscale
+    \item Tính gradient (magnitude, orientation)
+    \item Chia ảnh thành cells, mỗi cell xây histogram orientation
+    \item Chuẩn hóa block
+    \item Vector đặc trưng HOG
+\end{itemize}
+
+\subsection{Tham số sử dụng}
+\begin{itemize}
+    \item \texttt{orientations}=9
+    \item \texttt{pixels\_per\_cell}=(8,8)
+    \item \texttt{cells\_per\_block}=(2,2)
+    \item \texttt{block\_norm}='L2'
+\end{itemize}
+
+HOG mô tả hướng gradient và mật độ cạnh cục bộ. Với chữ viết tay (stroke rõ), HOG biểu diễn tốt. Với Fashion (shape phức tạp, lớp tương tự), hiệu quả trung bình. Với ảnh y khoa (texture, cường độ), HOG chỉ phản ánh một phần cấu trúc.

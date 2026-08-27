@@ -1,0 +1,112 @@
+%--------------------------------------------------------------
+\chapter{Phân tích thống kê Feature HOG}
+%--------------------------------------------------------------
+
+\section{Câu hỏi 5: Feature có phân tách class không?}
+Sử dụng khoảng cách centroid và PCA để đánh giá.
+
+\subsection{Khoảng cách centroid (Euclidean trong không gian HOG)}
+Ma trận khoảng cách giữa các centroid lớp cho thấy mức độ tách biệt.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_class_distance.png}
+        \subcaption{MNIST}\label{fig:centroid_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashion_class_distance.png}
+        \subcaption{Fashion-MNIST}\label{fig:centroid_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chestmnist_class_distance.png}
+        \subcaption{ChestMNIST}\label{fig:centroid_chest}
+    \end{minipage}
+    \caption{Heatmap khoảng cách centroid. Màu sáng = khoảng cách lớn.}
+    \label{fig:centroid}
+\end{figure}
+
+\textbf{Phân tích chi tiết:}
+\begin{itemize}
+    \item \textbf{MNIST}: Ma trận có nhiều ô màu vàng/sáng $\Rightarrow$ khoảng cách centroid lớn giữa các lớp. Ví dụ lớp 0 và 1, 0 và 7 có khoảng cách đáng kể. Đường chéo = 0 (trùng centroid). HOG phân tách tốt các chữ số.
+    \item \textbf{Fashion-MNIST}: Màu tối hơn, khoảng cách trung bình. Một số cặp lớp (shirt–coat, pullover–coat) có khoảng cách nhỏ $\Rightarrow$ HOG khó phân biệt.
+    \item \textbf{ChestMNIST}: Ma trận tối hơn nhiều, khoảng cách nhỏ, phân bố đặc trưng chồng lấn mạnh. HOG không đủ để phân tách các lớp bệnh.
+\end{itemize}
+
+\subsection{Chiếu PCA 2D}
+Giảm chiều không gian HOG xuống 2 thành phần chính để quan sát cấu trúc cluster.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_pca.png}
+        \subcaption{MNIST}\label{fig:pca_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashionmnist_pca.png}
+        \subcaption{Fashion-MNIST}\label{fig:pca_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chestmnist_pca.png}
+        \subcaption{ChestMNIST}\label{fig:pca_chest}
+    \end{minipage}
+    \caption{PCA 2D đặc trưng HOG. Mỗi màu = 1 lớp.}
+    \label{fig:pca}
+\end{figure}
+
+\textbf{Phân tích chi tiết:}
+\begin{itemize}
+    \item \textbf{MNIST}: Các cụm màu tương đối tách biệt trong không gian PC1–PC2. Một số lớp (1, 7) có vùng riêng; các lớp phức tạp hơn (8, 3) có thể hơi chồng lấn nhưng nhìn chung vẫn khả phân.
+    \item \textbf{Fashion-MNIST}: Điểm của nhiều lớp trộn lẫn. Vùng trung tâm có nhiều màu chồng chéo. Điều này phản ánh sự tương đồng về biên dạng giữa các loại trang phục.
+    \item \textbf{ChestMNIST}: Điểm phân tán liên tục, không tạo cluster rõ. Các lớp bệnh không tách biệt trong không gian HOG-PCA $\Rightarrow$ HOG không phải đặc trưng tối ưu cho dữ liệu này.
+\end{itemize}
+
+\subsection{Phân cụm phân cấp (Hierarchical Clustering)}
+Dendrogram thể hiện cấu trúc phân cấp giữa các mẫu.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_hierarchical_clustering.png}
+        \subcaption{MNIST}\label{fig:dendro_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashion_hierarchical_clustering.png}
+        \subcaption{Fashion-MNIST}\label{fig:dendro_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chest_hierarchical_clustering.png}
+        \subcaption{ChestMNIST}\label{fig:dendro_chest}
+    \end{minipage}
+    \caption{Phân cụm phân cấp (dendrogram).}
+    \label{fig:dendro}
+\end{figure}
+
+\textbf{Phân tích chi tiết:}
+\begin{itemize}
+    \item \textbf{MNIST}: Dendrogram có các nhánh tách biệt tương đối rõ. Mẫu cùng lớp có xu hướng gộp sớm hơn $\Rightarrow$ HOG phản ánh đúng cấu trúc lớp.
+    \item \textbf{Fashion-MNIST}: Nhiều nhánh trộn mẫu từ nhiều lớp, đặc biệt ở các lớp có hình dạng gần nhau.
+    \item \textbf{ChestMNIST}: Cấu trúc dendrogram không ổn định, độ cao merge thấp và phân bố đều $\Rightarrow$ không có cluster rõ ràng.
+\end{itemize}
+
+\section{Bảng tóm tắt đánh giá}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Khoảng cách centroid & PCA & Phân cụm phân cấp \\
+\midrule
+MNIST & Lớn & Cluster tách biệt & Nhánh rõ \\
+Fashion-MNIST & Trung bình & Chồng lấn & Trộn lớp \\
+ChestMNIST & Nhỏ & Không rõ cluster & Không ổn định \\
+\bottomrule
+\end{tabular}
+\end{center}

@@ -1,0 +1,39 @@
+%--------------------------------------------------------------
+\section{Kết luận và mở rộng}
+%--------------------------------------------------------------
+
+\subsection{Kết luận}
+
+Các phân tích từ centroid distance, PCA, t-SNE và hierarchical clustering cho thấy các lớp trong MNIST tách biệt rõ ràng trong không gian HOG, Fashion-MNIST xuất hiện mức độ chồng lấn đáng kể, trong khi ChestMNIST gần như không hình thành cụm theo
+nhãn lớp. 
+
+Kết quả này cho thấy HOG hoạt động hiệu quả với dữ liệu có cấu trúc hình học rõ ràng, nhưng hạn chế trên các dataset mà thông tin phân biệt chủ yếu nằm ở texture hoặc biến thiên cường độ.
+
+Vì vậy một pipeline dựa trên HOG không phù hợp đồng thời cho cả ba dataset, phản ánh hạn chế của các phương pháp trích xuất đặc trưng thủ công. Mở rộng thêm, hiện nay có một hướng tiếp cận tổng quát hơn là sử dụng các mô hình học biểu diễn tự động như mạng nơ-ron tích chập (CNN). Thay vì dựa trên descriptor cố định, CNN học trực tiếp các bộ lọc đặc trưng từ dữ liệu, cho phép mô hình thích nghi với nhiều loại pattern khác nhau, từ cấu trúc biên hình học đến texture phức tạp. Nhờ đó, cùng một khung mô hình CNN có thể được áp dụng cho cả ba dataset, trong khi các đặc trưng được học sẽ tự điều chỉnh theo đặc điểm của từng loại dữ liệu.
+
+\subsection{Mở rộng}
+
+Để kiểm tra thêm khả năng sử dụng một pipeline chung cho ba dataset, một thực nghiệm phân loại đơn giản được thực hiện bằng cách huấn luyện bộ phân loại SVM trên các vector đặc trưng HOG.
+Bảng~\ref{tab:svm_results} tóm tắt kết quả trên ba tập dữ liệu.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả phân loại SVM trên đặc trưng HOG.}
+\label{tab:svm_results}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Dataset} & \textbf{Thời gian (s)} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\midrule
+MNIST & 41.47 & 95.29\% & 0.9528 & 0.9529 & 0.9528 \\
+Fashion-MNIST & 61.11 & 81.63\% & 0.8117 & 0.8163 & 0.8118 \\
+ChestMNIST & 119.88 & 53.18\% & 0.0697 & 0.0014 & 0.0027 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Có thể thấy đặc trưng HOG kết hợp với SVM có thể hoạt động hiệu quả trên các dataset mà thông tin phân biệt chủ yếu nằm ở cấu trúc biên và hình dạng (MNIST có độ chính xác đạt khoảng 95.3\% và Fashion-MNIST là 81.6\%.)
+
+Ngược lại, trên tập ChestMNIST, mô hình đạt độ chính xác khoảng 53.2\% với các chỉ số precision, recall và F1-score rất thấp.
+Kết quả này phản ánh rằng đặc trưng HOG không biểu diễn tốt các pattern bệnh lý trong ảnh X-ray, vốn chủ yếu nằm ở texture và biến thiên cường độ nhỏ.
+
+Thực nghiệm này củng cố các kết luận từ phân tích thống kê trước đó: một pipeline dựa trên HOG có thể phù hợp với các dataset có cấu trúc hình học rõ ràng, nhưng không phải là lựa chọn tối ưu cho các dữ liệu y khoa phức tạp như ChestMNIST.

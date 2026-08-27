@@ -1,0 +1,9 @@
+\begin{thebibliography}{1}
+
+\bibitem{dalal2005hog}
+Navneet Dalal and Bill Triggs.
+\newblock Histograms of oriented gradients for human detection.
+\newblock In {\em Proceedings of the 2005 IEEE Computer Society Conference on
+  Computer Vision and Pattern Recognition (CVPR'05)}, pages 886--893, 2005.
+
+\end{thebibliography}

@@ -1,0 +1,304 @@
+%--------------------------------------------------------------
+% Báo cáo CNN LeNet-5 (Bài tập 4)
+%--------------------------------------------------------------
+
+% \chapter{Xây dựng và đánh giá mạng CNN LeNet-5}
+
+\section{Giới thiệu}
+Mạng nơ-ron tích chập (CNN) là một trong những mô hình hiệu quả trong bài toán xử lý ảnh, trong đó LeNet-5 là một kiến trúc nền tảng \cite{lecun1998gradient}. Trong báo cáo này, chúng tôi sử dụng kiến trúc LeNet-5 để giải quyết ba bài toán phân loại ảnh:
+
+\begin{itemize}
+\item MNIST (chữ số viết tay) \cite{mnist};
+\item Fashion-MNIST (phân loại sản phẩm thời trang) \cite{fashionmnist};
+\item ChestMNIST (MedMNIST): phân loại đa nhãn trên ảnh X-quang ngực \cite{medmnist}.
+\end{itemize}
+
+\section{Thiết kế mô hình LeNet-5}
+
+\subsection{Kiến trúc}
+Mô hình LeNet-5 được đề xuất bởi LeCun et al. \cite{lecun1998gradient} và được tổ chức thành hai khối:
+
+\begin{itemize}
+\item \textbf{Feature extractor:} hai cặp tầng tích chập + gộp trung bình;
+\item \textbf{Classifier:} ba tầng fully connected tới đầu ra có độ dài \texttt{num\_classes}.
+\end{itemize}
+
+\subsection{Sơ đồ kiến trúc (baseline)}
+\begin{figure}[H]
+\centering
+\tikzstyle{block} = [
+rectangle, draw,
+minimum width=6cm,
+minimum height=1cm,
+text centered
+]
+\tikzstyle{conv} = [
+rectangle, draw, fill=blue!30,
+minimum width=6cm,
+minimum height=1cm,
+text centered
+]
+\tikzstyle{arrow} = [thick,->,>=Stealth]
+\begin{tikzpicture}[node distance=1.2cm]
+\node (input) [block] {Image ($28 \times 28$)};
+\node (c1) [conv, below of=input] {$5 \times 5$ Conv (6), pad 2};
+\node (p1) [conv, below of=c1] {$2 \times 2$ AvgPool, stride 2};
+\node (c2) [conv, below of=p1] {$5 \times 5$ Conv (16)};
+\node (p2) [conv, below of=c2] {$2 \times 2$ AvgPool, stride 2};
+\node (fc1) [block, below of=p2] {FC (120)};
+\node (fc2) [block, below of=fc1] {FC (84)};
+\node (fc3) [block, below of=fc2] {FC (num\_classes)};
+\draw [arrow] (input) -- (c1);
+\draw [arrow] (c1) -- (p1);
+\draw [arrow] (p1) -- (c2);
+\draw [arrow] (c2) -- (p2);
+\draw [arrow] (p2) -- (fc1);
+\draw [arrow] (fc1) -- (fc2);
+\draw [arrow] (fc2) -- (fc3);
+\end{tikzpicture}
+\caption{Kiến trúc LeNet-5 (baseline). Với MNIST/Fashion-MNIST: $\texttt{num\_classes}=10$; với ChestMNIST: $\texttt{num\_classes}=14$.}
+\label{fig:lenet5-arch}
+\end{figure}
+
+\subsection{Chi tiết kiến trúc}
+
+\begin{itemize}
+\item Đầu vào: ảnh grayscale kích thước $28 \times 28$.
+\item Conv1: $1 \rightarrow 6$ kênh, kernel $5\times5$, padding $2$.
+\item AvgPool $2\times2$, stride $2$.
+\item Conv2: $6 \rightarrow 16$ kênh, kernel $5\times5$.
+\item AvgPool $2\times2$, stride $2$.
+\item Khối fully connected (sau \texttt{Flatten}): không gian $16 \times 5 \times 5 \rightarrow 120 \rightarrow 84 \rightarrow \texttt{num\_classes}$.
+\end{itemize}
+
+Hàm kích hoạt ẩn: \textbf{Tanh}.
+
+\subsection{Hàm mất mát}
+\begin{itemize}
+\item Phân loại đơn nhãn (MNIST, Fashion-MNIST): \texttt{CrossEntropyLoss}.
+\item Phân loại đa nhãn (ChestMNIST): \texttt{BCEWithLogitsLoss}.
+\end{itemize}
+
+\section{Huấn luyện mô hình}
+
+\subsection{Cấu hình huấn luyện}
+\begin{itemize}
+\item Tối ưu: \texttt{AdamW} (learning rate, weight decay theo từng dataset trong notebook).
+\item Lịch learning rate: \texttt{CosineAnnealingLR} với $T_{\max}$ bằng số epoch.
+\item Batch size và số epoch: theo cấu hình đã tối ưu trong mã nguồn (MNIST, Fashion-MNIST, ChestMNIST khác nhau).
+\item Theo dõi \textbf{loss/metric trên tập test} theo từng epoch; biểu đồ chỉ hai đường train và test (không tách validation).
+\item Lưu checkpoint tốt nhất theo điểm metric trên \textbf{tập test} tại epoch tương ứng (cấu hình train/test-only).
+\end{itemize}
+
+\subsection{Quy trình}
+\begin{enumerate}
+\item Tải và tiền xử lý: MNIST/Fashion dùng toàn bộ tập train chính thức để học (\texttt{val\_ratio}=0); ChestMNIST gộp split \texttt{train+val} của MedMNIST làm một tập train, giữ \texttt{test} để đánh giá.
+\item Huấn luyện theo epoch, ghi lịch sử vào \texttt{cnn\_outputs/lenet5\_history\_all.csv}.
+\item Xuất biểu đồ (seaborn) loss và metric theo epoch vào thư mục \texttt{cnn\_outputs/}.
+\item Đánh giá cuối cùng trên tập test và lưu \texttt{lenet5\_summary.csv}.
+\end{enumerate}
+
+\section{Kết quả thực nghiệm}
+
+\subsection{Biểu đồ huấn luyện (cnn\_outputs -> img/)}
+Sau khi huấn luyện, notebook lưu đồ loss/metric vào \texttt{cnn\_outputs/} và đồng bộ sang \texttt{23127266\_report/img/}. Chỉ những metric có dữ liệu thật mới được vẽ: MNIST/Fashion-MNIST dùng \textbf{accuracy}, còn ChestMNIST dùng \textbf{macro-F1}. Vì vậy các biểu đồ kiểu \texttt{mnist\_macro\_f1.png} hay \texttt{fashion\_mnist\_macro\_f1.png} không còn được hiển thị.
+
+\IfFileExists{img/mnist_loss.png}{
+\IfFileExists{img/mnist_accuracy.png}{
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/mnist_loss.png}
+\subcaption{MNIST --- loss (train/test)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/mnist_accuracy.png}
+\subcaption{MNIST --- accuracy (train/test)}
+\end{minipage}
+\caption{MNIST: đường cong loss và accuracy theo epoch.}
+\label{fig:lenet-mnist-curves}
+\end{figure}
+}{}}
+
+\IfFileExists{img/fashion_mnist_loss.png}{
+\IfFileExists{img/fashion_mnist_accuracy.png}{
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/fashion_mnist_loss.png}
+\subcaption{Fashion-MNIST --- loss (train/test)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/fashion_mnist_accuracy.png}
+\subcaption{Fashion-MNIST --- accuracy (train/test)}
+\end{minipage}
+\caption{Fashion-MNIST: đường cong loss và accuracy theo epoch.}
+\label{fig:lenet-fashion-curves}
+\end{figure}
+}{}}
+
+\IfFileExists{img/chestmnist_loss.png}{
+\IfFileExists{img/chestmnist_macro_f1.png}{
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/chestmnist_loss.png}
+\subcaption{ChestMNIST --- loss (train/test)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/chestmnist_macro_f1.png}
+\subcaption{ChestMNIST --- macro-F1 (train/test)}
+\end{minipage}
+\caption{ChestMNIST: đường cong loss và macro-F1 theo epoch.}
+\label{fig:lenet-chest-curves}
+\end{figure}
+}{}}
+
+\subsection{Bảng tổng hợp kết quả}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả tốt nhất trên tập test của mô hình LeNet-5}
+\label{tab:lenet-summary}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Epoch tốt nhất & Test loss & Metric chính \\
+\midrule
+MNIST & 15 & 0.0277 & Accuracy = 99.13\% \\
+Fashion-MNIST & 24 & 0.3087 & Accuracy = 88.89\% \\
+ChestMNIST & 37 & 0.1685 & Macro-F1 = 0.0577 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{MNIST}
+\begin{itemize}
+\item Mô hình hội tụ nhanh; từ epoch 1 đã đạt test accuracy $95.44\%$, và tại epoch 15 đạt $99.13\%$ với test loss $0.0277$.
+\item Đường cong loss giảm đều, accuracy tăng gần bão hòa từ khoảng epoch 10 trở đi, cho thấy bài toán chữ số viết tay phù hợp với LeNet-5.
+\item Các lỗi còn lại tập trung vào những cặp chữ số có hình dạng gần nhau. Top nhầm lẫn quan sát được là $9 \rightarrow 4$, $9 \rightarrow 7$, $7 \rightarrow 2$, và $5 \rightarrow 3$.
+\end{itemize}
+
+\IfFileExists{img/mnist_confusion_matrix.png}{
+\IfFileExists{img/mnist_top_misclassifications.png}{
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/mnist_confusion_matrix.png}
+\subcaption{Ma trận nhầm lẫn trên tập test}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/mnist_top_misclassifications.png}
+\subcaption{Các cặp nhầm lẫn xuất hiện nhiều nhất}
+\end{minipage}
+\caption{Phân tích lỗi dự đoán của LeNet-5 trên MNIST.}
+\label{fig:mnist-error-analysis}
+\end{figure}
+}{}}
+
+\subsection{Fashion-MNIST}
+\begin{itemize}
+\item Fashion-MNIST khó hơn rõ rệt so với MNIST; accuracy tốt nhất đạt $88.89\%$ tại epoch 24, trong khi loss test tốt nhất là $0.3087$.
+\item Quá trình hội tụ chậm hơn và vẫn còn dao động nhẹ ở cuối quá trình huấn luyện, phản ánh mức độ chồng lấn đặc trưng giữa các lớp thời trang.
+\item Các lỗi chủ yếu xuất hiện ở các lớp có hình dạng gần nhau như \texttt{Shirt} $\rightarrow$ \texttt{T-shirt/top}, \texttt{T-shirt/top} $\rightarrow$ \texttt{Shirt}, \texttt{Pullover} $\rightarrow$ \texttt{Coat}, và \texttt{Shirt} $\rightarrow$ \texttt{Coat}.
+\end{itemize}
+
+\IfFileExists{img/fashion_mnist_confusion_matrix.png}{
+\IfFileExists{img/fashion_mnist_top_misclassifications.png}{
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/fashion_mnist_confusion_matrix.png}
+\subcaption{Ma trận nhầm lẫn trên tập test}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/fashion_mnist_top_misclassifications.png}
+\subcaption{Các cặp nhầm lẫn xuất hiện nhiều nhất}
+\end{minipage}
+\caption{Phân tích lỗi dự đoán của LeNet-5 trên Fashion-MNIST.}
+\label{fig:fashion-error-analysis}
+\end{figure}
+}{}}
+
+\subsection{ChestMNIST (MedMNIST)}
+\begin{itemize}
+\item Với bài toán đa nhãn, metric chính là macro-F1. Giá trị tốt nhất trên test đạt $0.0577$ tại epoch 37, còn loss tốt nhất là $0.1685$.
+\item Macro-F1 tăng rất chậm dù loss vẫn giảm, cho thấy mô hình học được phân bố tổng quát nhưng chưa tách tốt các nhãn bệnh hiếm.
+\item Một số nhãn như \texttt{pneumonia}, \texttt{nodule}, \texttt{edema}, \texttt{hernia}, \texttt{pleural} có F1 gần $0$, đồng thời tỉ lệ dự đoán dương gần như bằng $0$. Điều này cho thấy mô hình thiên về dự đoán âm trên các nhãn hiếm.
+\end{itemize}
+
+\IfFileExists{img/chestmnist_label_f1.png}{
+\IfFileExists{img/chestmnist_positive_rate_comparison.png}{
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/chestmnist_label_f1.png}
+\subcaption{F1-score theo từng nhãn}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{img/chestmnist_positive_rate_comparison.png}
+\subcaption{So sánh tỉ lệ dự đoán dương và tỉ lệ dương thật}
+\end{minipage}
+\caption{Phân tích lỗi theo từng nhãn trên ChestMNIST.}
+\label{fig:chest-error-analysis}
+\end{figure}
+}{}}
+
+\section{Phân tích kết quả}
+
+\subsection{Ưu điểm}
+\begin{itemize}
+\item Kiến trúc gọn, dễ cài đặt và tái lập trên GPU/CPU.
+\item Hiệu quả rất tốt trên dữ liệu đơn giản như MNIST; accuracy vượt $99\%$ dù mô hình nhỏ.
+\item Trên Fashion-MNIST, LeNet-5 vẫn giữ được baseline hợp lý và thể hiện rõ các nhóm lỗi ngữ nghĩa giữa những lớp có hình dạng tương tự.
+\end{itemize}
+
+\subsection{Hạn chế}
+\begin{itemize}
+\item Dung lượng mô hình nhỏ, khó bắt đặc trưng tinh trên ảnh phức tạp hoặc y khoa.
+\item Tanh có thể làm chậm học sâu (vanishing gradient) so với ReLU.
+\item Không có chuẩn hóa theo batch (BatchNorm) trong phiên bản baseline.
+\item Với ChestMNIST, mô hình có xu hướng bỏ qua các nhãn hiếm nên macro-F1 thấp dù loss không quá cao.
+\end{itemize}
+
+\subsection{Kiểm tra lỗi biểu đồ}
+\begin{itemize}
+\item MNIST và Fashion-MNIST là bài toán đơn nhãn, nên metric đúng để vẽ là \textbf{accuracy}; không có macro-F1 cho hai bộ dữ liệu này.
+\item Lỗi cũ xảy ra do notebook kiểm tra sự tồn tại của cột metric thay vì kiểm tra cột đó có dữ liệu hay không, dẫn đến sinh nhầm ảnh \texttt{mnist\_macro\_f1.png} và \texttt{fashion\_mnist\_macro\_f1.png}.
+\item Sau khi sửa, báo cáo chỉ hiển thị ảnh nào thật sự tồn tại; các hình không có số liệu sẽ không được chèn vào tài liệu.
+\end{itemize}
+
+\section{Đề xuất cải tiến}
+
+\subsection{Cải tiến kiến trúc}
+\begin{itemize}
+\item Thay Tanh bằng ReLU (hoặc GELU) ở các tầng ẩn.
+\item Thêm Batch Normalization sau tích chập / FC.
+\item Tăng độ sâu/độ rộng khối CNN (nhiều tầng conv hơn).
+\end{itemize}
+
+\subsection{Cải tiến huấn luyện}
+\begin{itemize}
+\item Tăng cường dữ liệu (augmentation) phù hợp từng dataset.
+\item Early stopping có thể áp dụng theo metric trên tập phụ (ở cấu hình này không dùng val riêng).
+\item Điều chỉnh scheduler (ví dụ OneCycle, ReduceLROnPlateau).
+\end{itemize}
+
+\subsection{Hướng mô hình hiện đại}
+\begin{itemize}
+\item ResNet, EfficientNet, DenseNet cho baseline mạnh hơn LeNet-5.
+\end{itemize}
+
+\section{Kết luận}
+LeNet-5 là baseline cổ điển nhưng vẫn rất hiệu quả trên MNIST và chấp nhận được trên Fashion-MNIST. Với ChestMNIST, kết quả macro-F1 còn thấp và phân tích lỗi cho thấy mô hình chưa học tốt các nhãn hiếm; do đó nếu muốn cải thiện đáng kể cần dùng kiến trúc sâu hơn, tăng cường dữ liệu và xử lý mất cân bằng nhãn một cách chuyên biệt.

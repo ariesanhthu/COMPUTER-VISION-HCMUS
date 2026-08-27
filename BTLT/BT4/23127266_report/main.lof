@@ -1,0 +1,8 @@
+\babel@toc {english}{}\relax 
+\contentsline {figure}{\numberline {1}{\ignorespaces Kiến trúc LeNet-5 (baseline). Với MNIST/Fashion-MNIST: $\texttt {num\_classes}=10$; với ChestMNIST: $\texttt {num\_classes}=14$.}}{1}{figure.caption.3}%
+\contentsline {figure}{\numberline {2}{\ignorespaces MNIST: đường cong loss và accuracy theo epoch.}}{3}{figure.caption.4}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Fashion-MNIST: đường cong loss và accuracy theo epoch.}}{3}{figure.caption.5}%
+\contentsline {figure}{\numberline {4}{\ignorespaces ChestMNIST: đường cong loss và macro-F1 theo epoch.}}{4}{figure.caption.6}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Phân tích lỗi dự đoán của LeNet-5 trên MNIST.}}{5}{figure.caption.8}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Phân tích lỗi dự đoán của LeNet-5 trên Fashion-MNIST.}}{5}{figure.caption.9}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Phân tích lỗi theo từng nhãn trên ChestMNIST.}}{6}{figure.caption.10}%

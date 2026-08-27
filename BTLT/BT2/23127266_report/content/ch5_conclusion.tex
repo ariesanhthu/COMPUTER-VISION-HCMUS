@@ -1,0 +1,14 @@
+%--------------------------------------------------------------
+\chapter{Kết luận}
+%--------------------------------------------------------------
+
+\section{Trả lời câu hỏi nghiên cứu}
+\begin{itemize}
+    \item \textbf{Dataset giải quyết bài toán gì?} MNIST và Fashion-MNIST: phân lớp đơn nhãn. ChestMNIST: phân lớp đa nhãn ảnh y khoa.
+    \item \textbf{Đặc điểm dataset?} MNIST: cấu trúc stroke rõ. Fashion-MNIST: shape phức tạp, nhiều lớp tương tự. ChestMNIST: mất cân bằng, texture/cường độ quan trọng.
+    \item \textbf{HOG biểu diễn tốt không?} Tốt với MNIST; trung bình với Fashion-MNIST; kém với ChestMNIST.
+    \item \textbf{Phân tích thống kê feature?} Phân bố lớp, centroid distance, PCA, dendrogram đều cho thấy class separability giảm dần từ MNIST $\rightarrow$ Fashion $\rightarrow$ Chest.
+\end{itemize}
+
+\section{Kết luận tổng quát}
+Khả năng biểu diễn của HOG phụ thuộc mạnh vào đặc tính hình học của dữ liệu. HOG phù hợp cho bài toán shape-based (chữ viết tay), hiệu quả trung bình với vật thể có biên phức tạp, và kém với ảnh y khoa texture-dominated. Các kết quả thống kê cho thấy sự khác biệt rõ rệt trong class separability giữa ba miền dữ liệu.

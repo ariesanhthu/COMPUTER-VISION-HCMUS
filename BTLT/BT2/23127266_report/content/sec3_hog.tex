@@ -1,0 +1,169 @@
+%--------------------------------------------------------------
+\subsection{Phân tích đặc trưng HOG}
+%--------------------------------------------------------------
+
+Sau khi trích xuất vector đặc trưng HOG, cấu trúc của không gian đặc trưng được phân tích bằng nhiều phương pháp bổ sung cho nhau. Mỗi phương pháp cung cấp một góc nhìn khác nhau về sự phân bố của dữ liệu:
+\begin{itemize}
+\item \textbf{Centroid distance analysis} đo khoảng cách giữa trung tâm đặc trưng của các lớp, phản ánh mức độ tách biệt toàn cục giữa các lớp.
+\item \textbf{PCA} chiếu dữ liệu xuống không gian tuyến tính có phương sai lớn nhất, cho phép quan sát cấu trúc phương sai toàn cục của đặc trưng.
+\item \textbf{t-SNE} bảo toàn cấu trúc lân cận cục bộ và giúp phát hiện các cụm phi tuyến trong không gian đặc trưng.
+\item \textbf{Hierarchical clustering} phân tích cấu trúc phân cụm giữa các mẫu dựa trên độ tương đồng đặc trưng.
+\end{itemize}
+Việc kết hợp các phương pháp này cho phép đánh giá toàn diện mức độ tách lớp của dữ liệu trong không gian HOG.
+
+\subsubsection{Trích xuất đặc trưng HOG}
+
+HOG (Histogram of Oriented Gradients)~\cite{dalal2005hog} biểu diễn ảnh bằng histogram của hướng gradient trong các vùng cục bộ. Pipeline gồm: tính gradient, xây histogram hướng theo ô (cells), chuẩn hóa theo khối (blocks). Cấu hình trích xuất sử dụng 9 orientation bins, tương ứng với độ phân giải $20^\circ$ trong khoảng gradient unsigned [0°, 180°]. Các thiết lập chính:
+\begin{itemize}
+\item Kích thước ô nhỏ ($4\times4$ pixel) để bắt chi tiết nét chữ và biên vật thể.
+\item Chuẩn hóa L2-Hysteresis để giảm nhiễu do vùng sáng mạnh (clipping).
+\item Biến đổi căn bậc hai trước khi tính histogram để tăng tính bất biến với ánh sáng (illumination invariance).
+\end{itemize}
+
+% Đối với \textbf{MNIST}, các chữ số được cấu thành bởi các stroke rõ ràng nên phân bố gradient phản ánh tốt hình dạng ký tự. Với \textbf{Fashion-MNIST}, nhiều lớp có silhouette tương tự, vì vậy histogram gradient giữa các lớp có thể có mức độ tương đồng cao hơn. Đối với \textbf{ChestMNIST}, các dấu hiệu bệnh lý thường xuất hiện dưới dạng texture hoặc thay đổi cường độ nhỏ trong ảnh X-ray; những đặc trưng này không luôn tạo ra gradient mạnh, do đó thông tin được biểu diễn trong HOG có thể hạn chế.
+
+\subsubsection{Centroid distance analysis}
+
+Ma trận khoảng cách giữa các centroid lớp (trong không gian HOG) cho thấy mức độ tách biệt giữa các lớp.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_class_distance.png}
+        \subcaption{MNIST}\label{fig:centroid_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashion_class_distance.png}
+        \subcaption{Fashion-MNIST}\label{fig:centroid_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chestmnist_class_distance.png}
+        \subcaption{ChestMNIST}\label{fig:centroid_chest}
+    \end{minipage}
+    \caption{Heatmap khoảng cách centroid (Màu sáng biểu thị khoảng cách lớn)}
+    \label{fig:centroid}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{MNIST}: Nhiều cặp lớp có khoảng cách centroid lớn trong không gian HOG. Điều này cho thấy đặc trưng gradient giữa các lớp khác nhau tương đối rõ.
+
+\item \textbf{Fashion-MNIST}: Khoảng cách centroid trung bình nhỏ hơn so với MNIST. Một số cặp lớp có centroid gần nhau, phản ánh sự tương đồng về hình dạng giữa các sản phẩm thời trang.
+
+\item \textbf{ChestMNIST}: Khoảng cách centroid giữa các lớp nhỏ và phân bố tương đối đồng đều. Điều này cho thấy các vector HOG của các lớp bệnh có xu hướng nằm gần nhau trong không gian đặc trưng.
+\end{itemize}
+
+\subsubsection{PCA visualization}
+
+PCA chiếu các vector đặc trưng HOG từ không gian chiều cao xuống không gian tuyến tính hai chiều bằng cách bảo toàn các hướng có phương sai lớn nhất~\cite{duchesnay2017statsml}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_pca.png}
+        \subcaption{MNIST}\label{fig:pca_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashionmnist_pca.png}
+        \subcaption{Fashion-MNIST}\label{fig:pca_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chestmnist_pca.png}
+        \subcaption{ChestMNIST}\label{fig:pca_chest}
+    \end{minipage}
+    \caption{PCA của các vector đặc trưng HOG}
+    \label{fig:pca}
+\end{figure}
+
+Trong biểu đồ \ref{fig:pca_mnist} các điểm dữ liệu tạo thành các cụm tương đối tách biệt trong không. Điều này cho thấy các hướng phương sai chính của đặc trưng HOG có liên quan đến sự khác biệt giữa các lớp chữ số. 
+
+Với biểu đồ \ref{fig:pca_fashion}, các cụm lớp xuất hiện sự chồng lấn đáng kể, điều này gợi ý rằng các hướng phương sai lớn nhất của đặc trưng không hoàn toàn tương ứng với ranh giới giữa các lớp. 
+
+Còn biểu đồ \ref{fig:pca_chest}, các điểm phân bố thành một đám mây liên tục và không hình thành cụm rõ ràng theo nhãn bệnh, cho thấy đặc trưng HOG không tạo ra phương sai có ý nghĩa thống kê liên quan đến nhãn lớp.
+
+\subsubsection{t-SNE visualization}
+
+t-SNE ánh xạ dữ liệu từ không gian đặc trưng cao chiều xuống hai chiều bằng cách bảo toàn cấu trúc lân cận cục bộ giữa các điểm~\cite{duchesnay2017statsml}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{img/chart/tsne.png}
+    \caption{t-SNE 2D đặc trưng HOG}
+    \label{fig:tsne}
+\end{figure}
+
+Đối với MNIST, các mẫu cùng lớp có xu hướng tạo thành các cụm cục bộ tương đối chặt, phản ánh sự tương đồng cao giữa các vector đặc trưng trong cùng lớp. Trong Fashion-MNIST, các cụm lớp ít tách biệt hơn và xuất hiện sự chồng lấn giữa các lớp có hình dạng tương tự. Trong ChestMNIST, các điểm trộn lẫn mạnh và không hình thành cụm rõ ràng; điều này cho thấy các vector HOG của các lớp bệnh nằm gần nhau trong không gian đặc trưng.
+
+\subsubsection{Hierarchical clustering}
+
+Phân cụm phân cấp cung cấp góc nhìn khác về cấu trúc độ tương đồng giữa các mẫu và mức độ nhất quán của cụm với nhãn lớp~\cite{duchesnay2017statsml}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/mnist_hierarchical_clustering.png}
+        \subcaption{MNIST}\label{fig:dendro_mnist}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/fashion_hierarchical_clustering.png}
+        \subcaption{Fashion-MNIST}\label{fig:dendro_fashion}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/chest_hierarchical_clustering.png}
+        \subcaption{ChestMNIST}\label{fig:dendro_chest}
+    \end{minipage}
+    \caption{Phân cụm phân cấp (dendrogram).}
+    \label{fig:dendro}
+\end{figure}
+
+Trong MNIST, các mẫu cùng lớp thường được gộp sớm trong dendrogram, cho thấy độ tương đồng nội lớp cao. Trong Fashion-MNIST, các cụm thường chứa mẫu từ nhiều lớp khác nhau. Trong ChestMNIST, dendrogram không cho thấy cấu trúc nhóm ổn định tương ứng với nhãn lớp.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Khoảng cách centroid & PCA & Phân cụm phân cấp \\
+\midrule
+MNIST & Lớn & Cluster tách biệt & Nhánh rõ \\
+Fashion-MNIST & Trung bình & Chồng lấn & Trộn lớp \\
+ChestMNIST & Nhỏ & Không rõ cluster & Không ổn định \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% \textbf{Lưu ý:} Bài tập này tập trung vào việc phân tích đặc trưng HOG và cấu trúc dữ liệu trong không gian feature. Report không thực hiện huấn luyện mô hình phân lớp để đánh giá độ chính xác. Các phương pháp trực quan hóa và phân tích thống kê (centroid distance, PCA, t-SNE, hierarchical clustering) được sử dụng nhằm đánh giá mức độ tách biệt của các lớp trong không gian đặc trưng HOG.
+
+\subsubsection{Phân tích sự đồng xuất hiện nhãn}
+
+Sự thiếu hụt cấu trúc phân cụm rõ ràng trên biểu diễn PCA và t-SNE của ChestMNIST phản ánh trực tiếp tính tương quan chặt chẽ giữa các lớp bệnh lý. 
+
+Với đặc thù dữ liệu đa nhãn, ta có thể kiểm tra sự hợp lý của cấu trúc không gian đặc trưng được thực hiện thông qua phân tích luật kết hợp (Association Rules) bằng thuật toán Apriori với các chỉ số support, confidence và lift. 
+
+Kết quả thực nghiệm xác nhận các cặp bệnh lý như Effusion-Infiltration và Pneumothorax-Emphysema có xác suất đồng xuất hiện đáng kể.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/assoc_rules_scatter.png}
+        \subcaption{Luật kết hợp (association rules).}\label{fig:assoc-scatter}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{img/chart/assoc_network_optimized.png}
+        \subcaption{Mạng đồng xuất hiện (force-directed layout).}\label{fig:assoc-network}
+    \end{minipage}
+    \caption{Phân tích đồng xuất hiện bệnh lý trong ChestMNIST. Trái: scatter theo support, confidence, lift; phải: mạng với cạnh biểu diễn xác suất có điều kiện $P(B|A)$.}
+    \label{fig:assoc}
+\end{figure}
+
+Có thể thấy sự phụ thuộc nhãn (label dependency) làm các mẫu ảnh mang đặc trưng của nhiều lớp cùng lúc gây ra hiện tượng chồng lấn vector HOG và làm giảm khoảng cách giữa các centroid trong không gian đặc trưng. 
+
+Do đó, điều này phù hợp với quan sát từ biểu đồ thống kê PCA và t-SNE ban đầu.
